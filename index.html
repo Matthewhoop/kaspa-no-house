@@ -60,6 +60,10 @@
     .warn { margin-top:18px; padding:12px; border-left:3px solid var(--kas); color:var(--muted); font-size:13px; }
     footer { margin-top:22px; color:var(--muted); font-size:13px; }
     .chain-note { font-size:12px; color:#6f8; margin-top:6px; }
+    .odds { font-family: "IBM Plex Mono", monospace; font-size: 13px; color: var(--kas); margin: 6px 0 10px; }
+    input[type=range] { width: 100%; accent-color: var(--kas); }
+    .crash-line { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+    .crash-x { font-family: Fraunces, Georgia, serif; font-size: 28px; color: var(--kas); }
   </style>
 </head>
 <body>
@@ -74,11 +78,11 @@
     <div class="grid">
       <div class="card">
         <div class="k">Your chips</div>
-        <div class="pot" id="chips">20 <span>KAS</span></div>
+        <div class="pot" id="chips">1,000 <span>KAS</span></div>
       </div>
       <div class="card">
         <div class="k">Table pot</div>
-        <div class="pot" id="pot">20 <span>KAS</span></div>
+        <div class="pot" id="pot">1,000 <span>KAS</span></div>
         <div class="fine">This is the pile you just played. Watch it.</div>
       </div>
       <div class="card">
@@ -108,10 +112,11 @@
       </div>
       <div class="k">Stake</div>
       <div class="row">
-        <button data-stake="1">1</button>
-        <button data-stake="2" class="on">2</button>
-        <button data-stake="5">5</button>
-        <button data-stake="10">10</button>
+        <button data-stake="2">2</button>
+        <button data-stake="10" class="on">10</button>
+        <button data-stake="25">25</button>
+        <button data-stake="50">50</button>
+        <button data-stake="100">100</button>
       </div>
       <div class="panel on" id="panel-flip">
         <div class="row">
@@ -120,20 +125,22 @@
         </div>
       </div>
       <div class="panel" id="panel-dice">
+        <div class="odds">1 in 6 · pays 5:1 · fair</div>
         <div class="row">
           <button data-dice="1" class="on">1</button><button data-dice="2">2</button><button data-dice="3">3</button>
           <button data-dice="4">4</button><button data-dice="5">5</button><button data-dice="6">6</button>
         </div>
       </div>
       <div class="panel" id="panel-crash">
-        <div class="row">
-          <button data-crash="2" class="on">2x</button>
-          <button data-crash="3">3x</button>
-          <button data-crash="5">5x</button>
+        <div class="crash-line">
+          <div class="crash-x" id="crashX">2.00x</div>
+          <div class="odds" id="crashOdds">1 in 2 · pays 1:1</div>
         </div>
+        <input id="crashSlide" type="range" min="1.1" max="30" step="0.1" value="2" />
+        <div class="fine">1.1x — 30x. Hash decides the crash. Fair odds: win chance is 1 / target.</div>
       </div>
       <button class="go" id="go">Lock vs the next block</button>
-      <div class="status" id="status">Your chips start at 20. Table pot starts at 20. A loss moves your stake into the pot. A win pulls from the pot.</div>
+      <div class="status" id="status">Your chips start at 1,000. Table pot starts at 1,000. A loss moves your stake into the pot. A win pulls from the pot.</div>
     </div>
     <div class="warn">Demo chips in this browser. On-chain KaspaPot is real testnet and separate. No mainnet funds. Not financial advice.</div>
     <footer><a href="https://github.com/Matthewhoop/kaspa-no-house">github.com/Matthewhoop/kaspa-no-house</a></footer>
@@ -142,9 +149,9 @@
     const API = "https://api.kaspa.org";
     const COV = "https://kascov.io/data/testnet-10/c/003e6c97aba2ae4d5a19611f25448bb8f409ad27c357351187d8ba13d6bd7bef.json";
     const $ = (id) => document.getElementById(id);
-    let chips = Number(localStorage.getItem("nh_chips") || 20);
-    let pot = Number(localStorage.getItem("nh_table") || 20);
-    let game = "flip", stake = 2, flip = "even", dice = 1, crash = 2;
+    let chips = Number(localStorage.getItem("nh_chips_v3") || 1000);
+    let pot = Number(localStorage.getItem("nh_table_v3") || 1000);
+    let game = "flip", stake = 10, flip = "even", dice = 1, crash = 2;
     let tip = null, locked = false, raf = 0;
 
     function show(el, n, cls) {
@@ -152,8 +159,8 @@
       el.innerHTML = n.toLocaleString() + ' <span>KAS</span>';
     }
     function save() {
-      localStorage.setItem("nh_chips", String(chips));
-      localStorage.setItem("nh_table", String(pot));
+      localStorage.setItem("nh_chips_v3", String(chips));
+      localStorage.setItem("nh_table_v3", String(pot));
       show($("chips"), chips);
       show($("pot"), pot);
     }
@@ -179,16 +186,19 @@
       document.querySelectorAll("[data-dice]").forEach((x) => x.classList.remove("on"));
       b.classList.add("on"); dice = Number(b.dataset.dice);
     });
-    document.querySelectorAll("[data-crash]").forEach((b) => b.onclick = () => {
-      document.querySelectorAll("[data-crash]").forEach((x) => x.classList.remove("on"));
-      b.classList.add("on"); crash = Number(b.dataset.crash);
-    });
+    function crashOdds() {
+      const m = crash;
+      $("crashX").textContent = m.toFixed(2) + "x";
+      $("crashOdds").textContent = "1 in " + m.toFixed(2) + " · pays " + (m - 1).toFixed(2) + ":1";
+    }
+    $("crashSlide").oninput = () => { crash = Number($("crashSlide").value); crashOdds(); };
+    crashOdds();
 
     function needed() { return game === "flip" ? stake : game === "dice" ? stake * 5 : stake * (crash - 1); }
     function crashPoint(hash) {
       const r = parseInt(hash.slice(0, 8), 16) / 0xffffffff;
       if (r <= 0) return 1;
-      return Math.min(20, 1 / (1 - r));
+      return Math.min(30, 1 / (1 - r));
     }
     function settle(hash) {
       if (game === "flip") {
@@ -242,7 +252,7 @@
         if (game === "dice") { el.className = "die roll"; el.textContent = String(1 + ((now/90|0)%6)); }
         if (game === "crash") {
           const t = (now - start) / 1000;
-          const m = Math.min(crash + 0.4, 1 + Math.pow(t, 1.35));
+          const m = Math.min(crash + 0.8, 1 + Math.pow(t, 1.25) * 2);
           el.className = "mult";
           el.textContent = m.toFixed(2) + "x";
         }
