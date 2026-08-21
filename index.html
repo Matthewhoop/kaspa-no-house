@@ -4,83 +4,95 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>No House — Flip, Dice, Crash</title>
-  <meta name="description" content="One pot. Three games. Kaspa is the referee." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet" />
   <style>
-    :root { --bg:#0b100e; --ink:#e7f6f0; --muted:#8aa39a; --kas:#49eacb; --lose:#e07a6a; --card:#121a17; --line:#24302c; }
+    :root { --bg:#070b09; --ink:#e7f6f0; --muted:#8aa39a; --kas:#49eacb; --lose:#e07a6a; --card:#101714; --line:#24302c; }
     * { box-sizing: border-box; }
     html, body { margin: 0; background: var(--bg); color: var(--ink); }
     body { font-family: "Source Sans 3", system-ui, sans-serif; min-height: 100vh;
-      background-image: radial-gradient(900px 500px at 10% -10%, #16332c 0%, transparent 55%),
-        radial-gradient(700px 400px at 100% 0%, #1a2414 0%, transparent 50%); }
-    .wrap { max-width: 780px; margin: 0 auto; padding: 28px 20px 80px; }
-    header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
-    .brand { font-family: Fraunces, Georgia, serif; font-size: 28px; letter-spacing: -0.03em; }
+      background-image: radial-gradient(800px 420px at 8% -8%, #16332c 0%, transparent 55%); }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 24px 18px 72px; }
+    header { display: flex; justify-content: space-between; align-items: baseline; }
+    .brand { font-family: Fraunces, Georgia, serif; font-size: 26px; }
     .brand em { color: var(--kas); font-style: normal; }
-    .live { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; color: var(--kas); letter-spacing: 0.12em; text-transform: uppercase; }
-    .live i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--kas); margin-right: 8px; box-shadow: 0 0 10px var(--kas); animation: pulse 1.4s infinite; }
-    @keyframes pulse { 50% { opacity: 0.35; } }
-    h1 { font-family: Fraunces, Georgia, serif; font-size: clamp(32px, 6vw, 50px); line-height: 0.95; letter-spacing: -0.035em; margin: 32px 0 10px; }
-    .lede { font-size: 17px; color: var(--muted); max-width: 42rem; }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
-    .k { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
-    .pot { font-family: Fraunces, Georgia, serif; font-size: 48px; margin: 8px 0 0; letter-spacing: -0.04em; }
-    .pot span { color: var(--kas); font-size: 22px; }
-    .hash { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px; word-break: break-all; color: var(--kas); margin-top: 10px; line-height: 1.45; }
-    .daa { margin-top: 8px; color: var(--muted); font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px; }
-    .fine { font-size: 14px; color: var(--muted); }
+    .live { font-family: "IBM Plex Mono", monospace; font-size: 11px; color: var(--kas); letter-spacing: .12em; text-transform: uppercase; }
+    .live i { display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--kas); margin-right:8px; box-shadow:0 0 10px var(--kas); animation:pulse 1.4s infinite; }
+    @keyframes pulse { 50% { opacity:.35 } }
+    @keyframes pop { from { transform:scale(.92); } to { transform:scale(1); } }
+    @keyframes spin { to { transform: rotateY(360deg); } }
+    @keyframes shake { 25% { transform: translate(3px,-2px) rotate(-8deg); } 75% { transform: translate(-3px,2px) rotate(8deg); } }
+    @keyframes tape { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    h1 { font-family: Fraunces, Georgia, serif; font-size: clamp(30px,5vw,46px); line-height:.95; letter-spacing:-.03em; margin: 22px 0 8px; }
+    .lede { color: var(--muted); max-width: 40rem; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+    .k { font-family: "IBM Plex Mono", monospace; font-size: 11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+    .pot { font-family: Fraunces, Georgia, serif; font-size: 42px; margin: 6px 0 0; letter-spacing:-.03em; }
+    .pot span { color: var(--kas); font-size: 18px; }
+    .pot.flash-up { color: var(--kas); animation: pop .25s ease; }
+    .pot.flash-dn { color: var(--lose); animation: pop .25s ease; }
+    .hash { font-family: "IBM Plex Mono", monospace; font-size: 12px; word-break: break-all; color: var(--kas); margin-top: 8px; }
+    .daa { margin-top: 6px; color: var(--muted); font-family: "IBM Plex Mono", monospace; font-size: 12px; }
+    .fine { font-size: 13px; color: var(--muted); }
     a { color: var(--kas); }
-    .tabs { display: flex; gap: 8px; margin: 18px 0 12px; flex-wrap: wrap; }
-    button { font-family: inherit; cursor: pointer; border: 1px solid var(--line); background: #18221e; color: var(--ink); border-radius: 999px; padding: 10px 16px; font-size: 15px; }
-    button.on, button:hover { border-color: var(--kas); color: var(--kas); }
-    button[disabled] { opacity: 0.45; cursor: not-allowed; }
-    .go { width: 100%; background: var(--kas); color: #06221c; border: none; font-weight: 700; font-size: 17px; padding: 14px 18px; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 14px; }
-    .panel { display: none; }
-    .panel.on { display: block; }
-    .status { min-height: 68px; margin-top: 14px; padding: 14px 16px; border-radius: 16px; border: 1px dashed var(--line); color: var(--muted); }
-    .status.win { border-color: var(--kas); color: var(--ink); background: #102821; }
-    .status.lose { border-color: var(--lose); color: var(--ink); background: #241614; }
-    .status.wait { border-color: var(--kas); }
-    .big { font-family: Fraunces, Georgia, serif; font-size: 26px; margin: 0 0 6px; }
-    .board { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
-    @media (max-width: 640px) { .board { grid-template-columns: 1fr; } }
-    .warn { margin-top: 20px; padding: 12px 14px; border-left: 3px solid var(--kas); color: var(--muted); font-size: 14px; }
-    footer { margin-top: 28px; color: var(--muted); font-size: 13px; }
+    .grid { display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px; margin: 14px 0; }
+    @media (max-width:700px){ .grid { grid-template-columns:1fr; } }
+    .tabs, .row { display:flex; gap:8px; flex-wrap:wrap; margin: 10px 0 12px; }
+    button { font-family: inherit; cursor:pointer; border:1px solid var(--line); background:#18221e; color:var(--ink); border-radius:999px; padding:9px 14px; }
+    button.on, button:hover { border-color:var(--kas); color:var(--kas); }
+    button[disabled] { opacity:.45; cursor:not-allowed; }
+    .go { width:100%; background:var(--kas); color:#06221c; border:none; font-weight:700; font-size:16px; padding:13px; border-radius:999px; }
+    .panel { display:none; } .panel.on { display:block; }
+    .stage { min-height: 168px; margin: 8px 0 14px; border-radius: 18px; border:1px solid var(--line); background:#0b1210; display:flex; align-items:center; justify-content:center; flex-direction:column; overflow:hidden; position:relative; }
+    .coin { width:86px; height:86px; border-radius:50%; background: radial-gradient(circle at 30% 30%, #9ff7e4, #1a8f78); color:#06221c; font-family:Fraunces,serif; font-size:22px; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 30px #49eacb44; }
+    .coin.spin { animation: spin .35s linear infinite; }
+    .die { width:72px; height:72px; border-radius:14px; background:#e7f6f0; color:#102; font-size:36px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+    .die.roll { animation: shake .12s linear infinite; }
+    .mult { font-family: Fraunces, Georgia, serif; font-size: 72px; letter-spacing:-.04em; color:var(--kas); }
+    .mult.bust { color: var(--lose); }
+    .tape { position:absolute; bottom:0; left:0; white-space:nowrap; font-family:"IBM Plex Mono",monospace; font-size:11px; color:#3d5; opacity:.7; animation: tape 8s linear infinite; padding:6px 0; }
+    .status { min-height:64px; margin-top:12px; padding:12px 14px; border-radius:14px; border:1px dashed var(--line); color:var(--muted); }
+    .status.win { border-color:var(--kas); color:var(--ink); background:#102821; }
+    .status.lose { border-color:var(--lose); color:var(--ink); background:#241614; }
+    .status.wait { border-color:var(--kas); }
+    .big { font-family:Fraunces,serif; font-size:24px; margin:0 0 4px; }
+    .warn { margin-top:18px; padding:12px; border-left:3px solid var(--kas); color:var(--muted); font-size:13px; }
+    footer { margin-top:22px; color:var(--muted); font-size:13px; }
+    .chain-note { font-size:12px; color:#6f8; margin-top:6px; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
       <div class="brand">No <em>House</em></div>
-      <div class="live"><i></i>3 games · 1 pot</div>
+      <div class="live"><i></i>Kaspa calls the flip</div>
     </header>
-    <h1>Flip. Dice. Crash.</h1>
-    <p class="lede">Same pot. Kaspa is the referee. Lose and it stays on-chain in the pot until someone sits and wins it. It is not handed to the next player.</p>
+    <h1>Three games. One pot. The next block is the dealer.</h1>
+    <p class="lede">Lose and your stake stays in the table pot. It is not handed to the next player. The on-chain number is a different pot (testnet) and does not move until we sit on-chain.</p>
 
-    <div class="card" style="margin:22px 0 14px">
-      <div class="k">On-chain pot · testnet-10</div>
-      <div class="pot" id="chainPot">… <span>TKAS</span></div>
-      <div class="daa" id="chainMeta">reading chain…</div>
-      <div class="hash" id="chainId"></div>
-      <div class="fine" style="margin-top:10px">Live UTXO. Demo chips below do not move this number.
-        <a href="https://kascov.io/#/testnet-10/c/003e6c97aba2ae4d5a19611f25448bb8f409ad27c357351187d8ba13d6bd7bef" target="_blank" rel="noreferrer">explorer</a>
+    <div class="grid">
+      <div class="card">
+        <div class="k">Your chips</div>
+        <div class="pot" id="chips">20 <span>KAS</span></div>
+      </div>
+      <div class="card">
+        <div class="k">Table pot</div>
+        <div class="pot" id="pot">20 <span>KAS</span></div>
+        <div class="fine">This is the pile you just played. Watch it.</div>
+      </div>
+      <div class="card">
+        <div class="k">On-chain pot · TN10</div>
+        <div class="pot" id="chainPot">… <span>TKAS</span></div>
+        <div class="chain-note" id="chainMeta">not this game yet</div>
+        <a class="fine" href="https://kascov.io/#/testnet-10/c/003e6c97aba2ae4d5a19611f25448bb8f409ad27c357351187d8ba13d6bd7bef" target="_blank" rel="noreferrer">explorer</a>
       </div>
     </div>
 
-    <div class="board">
-      <div class="card">
-        <div class="k">Demo pot (this browser)</div>
-        <div class="pot" id="pot">20 <span>KAS</span></div>
-        <div class="fine" style="margin-top:8px">Start at 20. All three games cycle this same pile.</div>
-      </div>
-      <div class="card">
-        <div class="k">Live mainnet tip</div>
-        <div class="hash" id="hash">connecting…</div>
-        <div class="daa" id="daa"></div>
-      </div>
+    <div class="card">
+      <div class="k">Live block tape</div>
+      <div class="hash" id="hash">connecting…</div>
+      <div class="daa" id="daa"></div>
     </div>
 
     <div class="tabs">
@@ -90,118 +102,91 @@
     </div>
 
     <div class="card">
+      <div class="stage" id="stage">
+        <div class="coin" id="viz">KAS</div>
+        <div class="tape" id="tape"></div>
+      </div>
       <div class="k">Stake</div>
-      <div class="row" id="stakes">
+      <div class="row">
         <button data-stake="1">1</button>
         <button data-stake="2" class="on">2</button>
         <button data-stake="5">5</button>
         <button data-stake="10">10</button>
       </div>
-
       <div class="panel on" id="panel-flip">
-        <div class="k">Call even or odd on the next block</div>
         <div class="row">
           <button data-flip="even" class="on">Even · 1:1</button>
           <button data-flip="odd">Odd · 1:1</button>
         </div>
       </div>
       <div class="panel" id="panel-dice">
-        <div class="k">Pick a face. Pays 5:1. Next block last byte % 6</div>
-        <div class="row" id="diceFaces">
-          <button data-dice="1" class="on">1</button>
-          <button data-dice="2">2</button>
-          <button data-dice="3">3</button>
-          <button data-dice="4">4</button>
-          <button data-dice="5">5</button>
-          <button data-dice="6">6</button>
+        <div class="row">
+          <button data-dice="1" class="on">1</button><button data-dice="2">2</button><button data-dice="3">3</button>
+          <button data-dice="4">4</button><button data-dice="5">5</button><button data-dice="6">6</button>
         </div>
       </div>
       <div class="panel" id="panel-crash">
-        <div class="k">Call a multiple. Hash decides the crash. Pays (mult − 1):1</div>
         <div class="row">
           <button data-crash="2" class="on">2x</button>
           <button data-crash="3">3x</button>
           <button data-crash="5">5x</button>
         </div>
       </div>
-
       <button class="go" id="go">Lock vs the next block</button>
-      <div class="status" id="status">One pot. Three games. Pick Flip, Dice, or Crash, then lock.</div>
+      <div class="status" id="status">Your chips start at 20. Table pot starts at 20. A loss moves your stake into the pot. A win pulls from the pot.</div>
     </div>
-
-    <div class="warn">Test site. Top number is real testnet KaspaPot. The games use demo chips and live mainnet blocks as the flip. No mainnet funds. Not a fair casino yet. Not financial advice.</div>
-    <footer>Docs: <a href="https://docs.kaspa.org/toccata">docs.kaspa.org/toccata</a></footer>
+    <div class="warn">Demo chips in this browser. On-chain KaspaPot is real testnet and separate. No mainnet funds. Not financial advice.</div>
+    <footer><a href="https://github.com/Matthewhoop/kaspa-no-house">github.com/Matthewhoop/kaspa-no-house</a></footer>
   </div>
   <script>
     const API = "https://api.kaspa.org";
     const COV = "https://kascov.io/data/testnet-10/c/003e6c97aba2ae4d5a19611f25448bb8f409ad27c357351187d8ba13d6bd7bef.json";
-    const potEl = document.getElementById("pot");
-    const hashEl = document.getElementById("hash");
-    const daaEl = document.getElementById("daa");
-    const statusEl = document.getElementById("status");
-    const goBtn = document.getElementById("go");
+    const $ = (id) => document.getElementById(id);
+    let chips = Number(localStorage.getItem("nh_chips") || 20);
+    let pot = Number(localStorage.getItem("nh_table") || 20);
+    let game = "flip", stake = 2, flip = "even", dice = 1, crash = 2;
+    let tip = null, locked = false, raf = 0;
 
-    let pot = Number(localStorage.getItem("nh_pot") || 20);
-    let game = "flip";
-    let stake = 2;
-    let flip = "even";
-    let dice = 1;
-    let crash = 2;
-    let tip = null;
-    let locked = false;
-
-    function renderPot() {
-      potEl.innerHTML = pot.toLocaleString() + ' <span>KAS</span>';
-      localStorage.setItem("nh_pot", String(pot));
+    function show(el, n, cls) {
+      el.className = "pot " + (cls || "");
+      el.innerHTML = n.toLocaleString() + ' <span>KAS</span>';
     }
-    renderPot();
-
-    document.querySelectorAll(".tab").forEach((b) => {
-      b.onclick = () => {
-        document.querySelectorAll(".tab").forEach((x) => x.classList.remove("on"));
-        b.classList.add("on");
-        game = b.dataset.game;
-        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("on"));
-        document.getElementById("panel-" + game).classList.add("on");
-      };
-    });
-    document.querySelectorAll("[data-stake]").forEach((b) => {
-      b.onclick = () => {
-        document.querySelectorAll("[data-stake]").forEach((x) => x.classList.remove("on"));
-        b.classList.add("on");
-        stake = Number(b.dataset.stake);
-      };
-    });
-    document.querySelectorAll("[data-flip]").forEach((b) => {
-      b.onclick = () => {
-        document.querySelectorAll("[data-flip]").forEach((x) => x.classList.remove("on"));
-        b.classList.add("on");
-        flip = b.dataset.flip;
-      };
-    });
-    document.querySelectorAll("[data-dice]").forEach((b) => {
-      b.onclick = () => {
-        document.querySelectorAll("[data-dice]").forEach((x) => x.classList.remove("on"));
-        b.classList.add("on");
-        dice = Number(b.dataset.dice);
-      };
-    });
-    document.querySelectorAll("[data-crash]").forEach((b) => {
-      b.onclick = () => {
-        document.querySelectorAll("[data-crash]").forEach((x) => x.classList.remove("on"));
-        b.classList.add("on");
-        crash = Number(b.dataset.crash);
-      };
-    });
-
-    function needed() {
-      if (game === "flip") return stake;
-      if (game === "dice") return stake * 5;
-      return stake * (crash - 1);
+    function save() {
+      localStorage.setItem("nh_chips", String(chips));
+      localStorage.setItem("nh_table", String(pot));
+      show($("chips"), chips);
+      show($("pot"), pot);
     }
+    save();
+
+    document.querySelectorAll(".tab").forEach((b) => b.onclick = () => {
+      document.querySelectorAll(".tab").forEach((x) => x.classList.remove("on"));
+      b.classList.add("on");
+      game = b.dataset.game;
+      document.querySelectorAll(".panel").forEach((p) => p.classList.remove("on"));
+      $("panel-" + game).classList.add("on");
+      idleViz();
+    });
+    document.querySelectorAll("[data-stake]").forEach((b) => b.onclick = () => {
+      document.querySelectorAll("[data-stake]").forEach((x) => x.classList.remove("on"));
+      b.classList.add("on"); stake = Number(b.dataset.stake);
+    });
+    document.querySelectorAll("[data-flip]").forEach((b) => b.onclick = () => {
+      document.querySelectorAll("[data-flip]").forEach((x) => x.classList.remove("on"));
+      b.classList.add("on"); flip = b.dataset.flip;
+    });
+    document.querySelectorAll("[data-dice]").forEach((b) => b.onclick = () => {
+      document.querySelectorAll("[data-dice]").forEach((x) => x.classList.remove("on"));
+      b.classList.add("on"); dice = Number(b.dataset.dice);
+    });
+    document.querySelectorAll("[data-crash]").forEach((b) => b.onclick = () => {
+      document.querySelectorAll("[data-crash]").forEach((x) => x.classList.remove("on"));
+      b.classList.add("on"); crash = Number(b.dataset.crash);
+    });
+
+    function needed() { return game === "flip" ? stake : game === "dice" ? stake * 5 : stake * (crash - 1); }
     function crashPoint(hash) {
-      const n = parseInt(hash.slice(0, 8), 16);
-      const r = n / 0xffffffff;
+      const r = parseInt(hash.slice(0, 8), 16) / 0xffffffff;
       if (r <= 0) return 1;
       return Math.min(20, 1 / (1 - r));
     }
@@ -212,115 +197,122 @@
       }
       if (game === "dice") {
         const face = (parseInt(hash.slice(-2), 16) % 6) + 1;
-        return { win: face === dice, label: "dice " + face + " (you called " + dice + ")", payout: stake * 5 };
+        return { win: face === dice, label: "dice " + face, payout: stake * 5, face };
       }
       const c = crashPoint(hash);
-      return { win: c >= crash, label: "crashed at " + c.toFixed(2) + "x (you called " + crash + "x)", payout: stake * (crash - 1) };
+      return { win: c >= crash, label: "crashed " + c.toFixed(2) + "x", payout: stake * (crash - 1), crash: c };
     }
 
-    async function network() {
-      const r = await fetch(API + "/info/network");
-      if (!r.ok) throw new Error("network");
-      return r.json();
+    function idleViz() {
+      cancelAnimationFrame(raf);
+      if (game === "flip") $("stage").innerHTML = '<div class="coin" id="viz">KAS</div><div class="tape" id="tape"></div>';
+      if (game === "dice") $("stage").innerHTML = '<div class="die" id="viz">?</div><div class="tape" id="tape"></div>';
+      if (game === "crash") $("stage").innerHTML = '<div class="mult" id="viz">1.00x</div><div class="tape" id="tape"></div>';
     }
-    async function block(hash) {
-      const r = await fetch(API + "/blocks/" + hash);
-      if (!r.ok) throw new Error("block");
-      return r.json();
-    }
+    idleViz();
+
+    async function network() { const r = await fetch(API + "/info/network"); if (!r.ok) throw new Error("n"); return r.json(); }
+    async function block(hash) { const r = await fetch(API + "/blocks/" + hash); if (!r.ok) throw new Error("b"); return r.json(); }
+
     async function refresh() {
       try {
         const n = await network();
         const hash = n.tipHashes[0];
         const b = await block(hash);
         tip = { hash, daa: b.header.daaScore };
-        hashEl.textContent = hash;
-        const side = parseInt(hash.slice(-1), 16) < 8 ? "even" : "odd";
-        daaEl.textContent = "DAA " + tip.daa + " · last " + hash.slice(-1) + " = " + side;
-      } catch (e) {
-        hashEl.textContent = "Could not reach api.kaspa.org";
-      }
+        $("hash").textContent = hash;
+        $("daa").textContent = "DAA " + tip.daa + " · last " + hash.slice(-8);
+        const t = $("tape");
+        if (t) t.textContent = (hash + "   ").repeat(8);
+      } catch (e) { $("hash").textContent = "Could not reach api.kaspa.org"; }
     }
-    async function refreshChainPot() {
+    async function refreshChain() {
       try {
-        const r = await fetch(COV, { cache: "no-store" });
-        const d = await r.json();
-        const tkas = (d.live_value || 0) / 100000000;
-        document.getElementById("chainPot").innerHTML = tkas.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 8 }) + ' <span>TKAS</span>';
-        const seat = (d.holders && d.holders.length) ? d.holders.length + " holder" : "empty seat";
-        document.getElementById("chainMeta").textContent = d.status + " · " + seat + " · " + (d.live_utxos || 0) + " UTXO · tip DAA " + d.tip_daa;
-        document.getElementById("chainId").textContent = d.name + " · " + d.covenant_id;
-      } catch (e) {
-        document.getElementById("chainMeta").textContent = "Could not read on-chain pot.";
-      }
+        const d = await (await fetch(COV, { cache: "no-store" })).json();
+        $("chainPot").innerHTML = ((d.live_value || 0) / 1e8).toFixed(2) + ' <span>TKAS</span>';
+        $("chainMeta").textContent = (d.status || "") + " · empty seat until we sit on-chain";
+      } catch (e) {}
+    }
+
+    function runWaitAnim() {
+      const start = performance.now();
+      const tick = (now) => {
+        const el = $("viz"); if (!el) return;
+        if (game === "flip") { el.className = "coin spin"; el.textContent = (now/80|0)%2 ? "EVEN" : "ODD"; }
+        if (game === "dice") { el.className = "die roll"; el.textContent = String(1 + ((now/90|0)%6)); }
+        if (game === "crash") {
+          const t = (now - start) / 1000;
+          const m = Math.min(crash + 0.4, 1 + Math.pow(t, 1.35));
+          el.className = "mult";
+          el.textContent = m.toFixed(2) + "x";
+        }
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
     }
 
     async function play() {
       if (locked) return;
-      const need = needed();
-      if (need > pot) {
-        statusEl.className = "status lose";
-        statusEl.innerHTML = '<p class="big">Pot cannot cover the payout.</p><p class="fine">Need ' + need + " in the demo pot for this call. Drop the stake.</p>";
-        return;
-      }
-      locked = true;
-      goBtn.disabled = true;
-      statusEl.className = "status wait";
-      statusEl.innerHTML = '<p class="big">Locked. Waiting on the next block.</p><p class="fine">Stake ' + stake + " · " + game + "</p>";
+      if (stake > chips) { $("status").className = "status lose"; $("status").innerHTML = '<p class="big">Not enough chips.</p>'; return; }
+      if (needed() > pot) { $("status").className = "status lose"; $("status").innerHTML = '<p class="big">Table pot cannot cover that payout.</p>'; return; }
+      locked = true; $("go").disabled = true;
+      chips -= stake; save();
+      show($("chips"), chips, "flash-dn");
+      $("status").className = "status wait";
+      $("status").innerHTML = '<p class="big">Locked. Waiting on the next Kaspa block.</p><p class="fine">Stake ' + stake + ' is in play. The hash is the dealer.</p>';
+      runWaitAnim();
       let start;
-      try {
-        await refresh();
-        start = tip && tip.hash;
-        if (!start) throw new Error("no tip");
-      } catch (e) {
-        locked = false; goBtn.disabled = false;
-        statusEl.className = "status lose";
-        statusEl.innerHTML = '<p class="big">No live block.</p>';
-        return;
+      try { await refresh(); start = tip && tip.hash; if (!start) throw 0; } catch (e) {
+        chips += stake; save(); locked = false; $("go").disabled = false; cancelAnimationFrame(raf); idleViz();
+        $("status").innerHTML = '<p class="big">No live block. Stake returned.</p>'; return;
       }
       const deadline = Date.now() + 20000;
       let next = null;
       while (Date.now() < deadline) {
-        await new Promise((r) => setTimeout(r, 400));
+        await new Promise((r) => setTimeout(r, 350));
         try {
           const n = await network();
           const hash = n.tipHashes[0];
           if (hash && hash !== start) {
             const b = await block(hash);
             next = { hash, daa: b.header.daaScore };
-            tip = next;
-            hashEl.textContent = hash;
-            daaEl.textContent = "DAA " + next.daa;
+            tip = next; $("hash").textContent = hash; $("daa").textContent = "DAA " + next.daa;
             break;
           }
         } catch (e) {}
       }
+      cancelAnimationFrame(raf);
       if (!next) {
-        locked = false; goBtn.disabled = false;
-        statusEl.className = "status";
-        statusEl.textContent = "No new tip in 20s. Stake not taken.";
+        chips += stake; save(); locked = false; $("go").disabled = false; idleViz();
+        $("status").className = "status"; $("status").textContent = "No new tip in 20s. Stake returned.";
         return;
       }
       const s = settle(next.hash);
+      const el = $("viz");
+      if (game === "flip") { el.className = "coin"; el.textContent = parseInt(next.hash.slice(-1),16) < 8 ? "EVEN" : "ODD"; }
+      if (game === "dice") { el.className = "die"; el.textContent = String(s.face); }
+      if (game === "crash") { el.className = "mult" + (s.win ? "" : " bust"); el.textContent = s.crash.toFixed(2) + "x"; }
       if (s.win) {
-        pot += s.payout;
-        statusEl.className = "status win";
-        statusEl.innerHTML = '<p class="big">You take from the pot.</p><p class="fine">' + s.label + " · +" + s.payout + " demo KAS</p>";
+        chips += stake + s.payout;
+        pot -= s.payout;
+        show($("chips"), chips, "flash-up");
+        show($("pot"), pot, "flash-dn");
+        $("status").className = "status win";
+        $("status").innerHTML = '<p class="big">You take from the pot.</p><p class="fine">' + s.label + " · +" + s.payout + " from the table. Block …" + next.hash.slice(-10) + "</p>";
       } else {
-        pot -= stake;
-        statusEl.className = "status lose";
-        statusEl.innerHTML = '<p class="big">Stake stays in the pot.</p><p class="fine">' + s.label + " · −" + stake + " demo KAS. Not given to the next player.</p>";
+        pot += stake;
+        show($("pot"), pot, "flash-up");
+        $("status").className = "status lose";
+        $("status").innerHTML = '<p class="big">Stake stays in the pot.</p><p class="fine">' + s.label + " · +" + stake + " to the table. Not given to the next player. Block …" + next.hash.slice(-10) + "</p>";
       }
-      renderPot();
-      locked = false;
-      goBtn.disabled = false;
+      save();
+      locked = false; $("go").disabled = false;
     }
 
-    goBtn.onclick = play;
-    refresh();
-    refreshChainPot();
+    $("go").onclick = play;
+    refresh(); refreshChain();
     setInterval(refresh, 2000);
-    setInterval(refreshChainPot, 10000);
+    setInterval(refreshChain, 10000);
   </script>
 </body>
 </html>
